@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2050 미래 박물관</title>
+  <meta name="claude:search" content="융합 콘텐츠 수업의 온라인 박물관. 학생이 만든 2050년의 물건을 전시하고, 작품 상세와 발표 자료를 볼 수 있음.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Instrument+Serif&display=swap">
+  <link rel="stylesheet" href="../css/page.css">
+  <link rel="stylesheet" href="../css/museum.css">
+</head>
+<body data-week="15">
+  <nav id="nav" aria-label="주차 이동"></nav>
+  <main>
+    <section class="entrance" id="gate" aria-labelledby="museum-title">
+      <div class="entrance-scene" aria-hidden="true">
+        <div class="entrance-world">
+          <img class="entrance-image" src="../images/museum-entrance-v3.jpg" alt="" fetchpriority="high">
+          <span class="entrance-light"></span>
+          <span class="entrance-floor"></span>
+          <div class="portal">
+            <span class="portal-halo"></span>
+            <span class="portal-track"></span>
+            <span class="portal-arc"></span>
+            <span class="portal-arc portal-arc-inner"></span>
+            <span class="portal-beacon"></span>
+            <span class="portal-beacon portal-beacon-inner"></span>
+            <span class="portal-scan"></span>
+          </div>
+        </div>
+      </div>
+      <div class="entrance-reveal" aria-hidden="true"></div>
+      <div class="entrance-content">
+        <p class="entrance-course">융합 콘텐츠 <span>·</span> 2027년 1학기</p>
+        <h1 id="museum-title"><span class="entrance-year">2050</span> <span class="entrance-name">미래 박물관</span></h1>
+        <p class="entrance-description">매일 쓰는 물건에 상상을 더해 만든<br>2050년의 물건을 만나 보세요.</p>
+        <a class="action entrance-action" id="go" href="#exhibits">
+          전시실 입장
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-5-5 5 5 5-5"/></svg>
+        </a>
+      </div>
+      <div class="entrance-tools">
+        <span class="entrance-credit">정문 이미지 · AI로 제작</span>
+        <button class="motion-toggle" id="museum-motion" type="button" aria-label="정문 모션" aria-pressed="true" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="motion-pause" d="M9 6v12m6-12v12"/>
+            <path class="motion-play" d="m9 6 9 6-9 6Z"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="exhibits" id="exhibits" aria-labelledby="exhibit-title" tabindex="-1">
+      <header class="exhibits-header">
+        <div>
+          <h2 id="exhibit-title" tabindex="-1">전시 작품</h2>
+          <p class="exhibits-description">작품이 차례로 지나갑니다. 좌우로 밀어서도 둘러볼 수 있습니다.</p>
+        </div>
+        <p id="work-count"></p>
+      </header>
+      <div id="halls"></div>
+      <div class="sheet-status">
+        <p id="say" role="status">작품을 불러오는 중입니다.</p>
+        <button class="retry" id="re" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5m5-1a8 8 0 1 0 1 6"/></svg>
+          다시 불러오기
+        </button>
+      </div>
+    </section>
+
+    <section class="review" aria-labelledby="review-title">
+      <div>
+        <h2 id="review-title">작품 회고</h2>
+        <p>기억에 남은 작품 두 개를 골라 15주차 작품 회고를 작성하세요.</p>
+      </div>
+      <a class="action review-action" href="week-15.html#s2">
+        작품 회고로 이동
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg>
+      </a>
+    </section>
+  </main>
+
+  <dialog id="big" aria-labelledby="bt">
+    <button class="x" type="button" aria-label="닫기" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
+    </button>
+    <div class="bf"><div class="bi" id="bi"></div></div>
+    <div class="bl">
+      <p id="bn"></p>
+      <h2 id="bt"></h2>
+      <p id="bd"></p>
+      <div class="th" id="bh" role="group" aria-label="작품 이미지" hidden></div>
+      <div class="lk">
+        <a class="action primary" id="ba">작품 열기</a>
+        <a class="action secondary" id="bp" target="_blank" rel="noopener">발표 자료</a>
+      </div>
+      <div class="mv" aria-label="작품 이동">
+        <button id="pv" type="button" aria-label="이전 작품"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
+        <p id="position"></p>
+        <button id="nx" type="button" aria-label="다음 작품"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="museum-footer">
+    <p>융합 콘텐츠 2027년 1학기 강의교안</p>
+    <p>COPYRIGHT (C) 2026 KIM HEE JEONG ALL RIGHTS RESERVED.</p>
+  </footer>
+  <button id="top" type="button" aria-label="맨 위로 이동" hidden>TOP</button>
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/museum-data.js"></script>
+  <script src="../js/museum.js"></script>
+  <script src="../js/museum-motion.js"></script>
+</body>
+</html>

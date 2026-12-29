@@ -1,0 +1,11 @@
+/* 박물관의 예시 작품 페이지 */
+body{background:#ffd91a;color:#17150e;min-height:100vh;display:flex;flex-direction:column}
+#nav{display:none}
+header{background:#17150e;color:#fff;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:12px max(16px,3vw)}#u{font-size:16px;color:#cfc9b6;overflow-wrap:anywhere}header a{color:#ffd91a;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center;padding:4vh max(16px,6vw)}
+h1{font-size:clamp(40px,6vw,96px);margin:10px 0 18px}#n{font-weight:700}#d{font-size:clamp(18px,1.6vw,26px)}#q{margin-top:32px;padding-top:22px;border-top:3px solid #17150e;font:600 clamp(20px,1.9vw,30px)/1.5 Hahmlet,serif}
+#v svg{display:block;width:100%;max-height:70vh}footer{background:#17150e;color:#cfc9b6;padding:18px max(16px,3vw)}footer{display:block}footer p:last-child{white-space:normal;margin:0;text-align:left;font-size:15px}footer p{max-width:none;white-space:normal;font-size:15px}
+#v g,#v path,#v circle{transform-box:fill-box}.sw{transform-origin:50% 100%;animation:s 3.4s ease-in-out infinite alternate}.sw2{transform-origin:50% 100%;animation:s 4s ease-in-out infinite alternate}.bl{animation:b 1.8s ease-in-out infinite alternate}.lid{animation:l 3s ease-in-out infinite alternate}.mh{transform-origin:50% 100%;animation:m 10s linear infinite}
+@keyframes s{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}@keyframes b{from{opacity:.25}}@keyframes l{to{transform:translateY(-34px)}}@keyframes m{to{transform:rotate(360deg)}}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#v{order:-1}#v svg{max-height:38vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
