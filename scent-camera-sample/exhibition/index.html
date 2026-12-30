@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>향기 사진기, 냄새를 담아 보는 전시</title>
+<meta name="description" content="셔터를 3초 누르면 그곳의 냄새가 필름에 담기는 2050년의 사진기">
+<meta property="og:title" content="향기 사진기, 냄새를 담아 보는 전시">
+<meta property="og:description" content="셔터를 3초 누르면 그곳의 냄새가 필름에 담기는 2050년의 사진기">
+<meta name="claude:search" content="2050년의 가상 물건 “향기 사진기”를 소개하는 온라인 전시 페이지. 셔터를 3초 동안 눌러 냄새를 필름에 담고, 다이얼로 향의 세기를 고르고, 앨범에 모으고, 두 장을 섞어 새 향을 만듦. 앨범에서 고른 필름을 간직할지 보낼지 두 번 고르면 서로 다른 결말 네 가지 가운데 하나를 만남. 이어서 제품 이미지 세 장과 마지막 질문을 봄. 위쪽 메뉴에서 1주차부터 15주차까지 주차를 누르면 분석표, 시제품, 기획안, 분기표, 발표 네 마디 등 그 주의 산출물이 열림. 어두운 전시장에 놓인 하늘색 사진기가 첫 화면을 채우며, 융합 콘텐츠 수업의 15주차 완성 예시임.">
+<link rel="icon" href="images/film.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="css/show.css">
+<link rel="stylesheet" href="css/weeks.css">
+<link rel="stylesheet" href="css/album.css">
+<link rel="stylesheet" href="css/time.css"><link rel="stylesheet" href="css/case.css"><link rel="stylesheet" href="css/type.css">
+<link rel="stylesheet" href="css/ends.css">
+<link rel="stylesheet" href="css/calm.css">
+</head>
+<body>
+<header class="bar"><a id="logo" href="#show">향기 사진기</a><nav id="weeks" aria-label="주차별 산출물"></nav><button id="mot" type="button" aria-label="움직임 멈추기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button></header>
+<div class="haze" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+<!-- 주차를 누르면 제목과 산출물이 여기에 들어옴: 내용은 js/course.js -->
+<div id="wtop" hidden></div>
+<!-- 1 라벨과 체험: 첫 화면에서 무엇인지 알고 바로 눌러 봄 -->
+<section class="first" id="shoot" data-state="off" data-lv="4">
+  <div class="label">
+    <h1>향기 사진기</h1>
+    <p class="mat">2050년, 금속과 유리</p>
+    <p class="does">셔터를 3초 누르면 그곳의 냄새가 필름에 담김</p>
+    <p class="ask">떠난 사람의 냄새를 간직해도 괜찮을까</p>
+  </div>
+  <div class="stage" id="stage">
+    <img src="images/stage_off.webp" width="1600" height="1200" alt="어두운 전시대 위에 놓인 하늘색 향기 사진기의 정면, 가운데에 검은 렌즈, 왼쪽 위에 검은 셔터, 오른쪽에 분홍색 액체가 든 유리병">
+    <img class="li a" src="images/stage_warm.webp" width="1600" height="1200" alt="">
+    <img class="li b" src="images/stage_cool.webp" width="1600" height="1200" alt="">
+    <img class="dn" src="images/stage_press.webp" width="1600" height="1200" alt="">
+    <img class="on" src="images/stage_on.webp" width="1600" height="1200" alt="">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="slot"><div id="film">
+      <img data-film="film_sea" src="images/film_sea.webp" width="720" height="864" alt="해초와 조개가 찍힌 필름, 2050년 8월 2일 새벽 방파제 끝">
+      <img data-film="film" src="images/film.webp" width="720" height="864" alt="꽃 그림이 찍힌 필름, 2050년 11월 18일 저녁 빵집 앞" hidden>
+      <img data-film="film_orange" src="images/film_orange.webp" width="720" height="864" alt="귤나무 가지가 찍힌 필름, 2050년 12월 24일 낮 할머니 댁 마루" hidden>
+      <img data-film="film_lavender" src="images/film_lavender.webp" width="720" height="864" alt="라벤더 다발이 찍힌 필름, 2050년 6월 21일 해 질 녘 언덕 위 꽃밭" hidden>
+      <img data-film="film_pine" src="images/film_pine.webp" width="720" height="864" alt="솔가지와 솔방울이 찍힌 필름, 2050년 1월 1일 아침 뒷산 솔숲" hidden>
+      <img data-film="film_coffee" src="images/film_coffee.webp" width="720" height="864" alt="커피나무 가지와 원두가 찍힌 필름, 2050년 3월 9일 오전 문 닫는 다방" hidden>
+      <img data-film="film_hydrangea" src="images/film_hydrangea.webp" width="720" height="864" alt="수국이 찍힌 필름, 2050년 7월 5일 밤 비 오는 버스 정류장" hidden>
+      <img data-film="film_ginkgo" src="images/film_ginkgo.webp" width="720" height="864" alt="은행잎이 찍힌 필름, 2050년 10월 30일 오후 학교 앞 골목" hidden></div></div>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="1"/></svg>
+    <!-- 렌즈 둘레의 다이얼: 렌즈를 누르면 옅게, 보통, 짙게로 돌아감 -->
+    <button id="lens" type="button" tabindex="-1" aria-hidden="true"><i></i><i></i><i></i></button>
+    <span class="hot" id="hot" aria-hidden="true"></span>
+    <!-- 다 담으면 필름이 가운데에 크게 보임: 간직함을 고르면 앨범 쪽, 보냄을 고르면 봉투가 나옴 -->
+    <div class="held" aria-hidden="true"><i class="mount"></i><div id="held"></div><img class="env" src="images/envelope.webp" width="1200" height="804" alt=""></div>
+  </div>
+  <!-- 조작판: 사진기의 금속 몸체, 검은 셔터, 검은 창을 그대로 닮게 함 -->
+  <div class="handy">
+  <div class="ctl">
+    <button id="shutter" type="button" aria-describedby="msg"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pg" cx="50" cy="50" r="46.5" pathLength="1"/></svg><span>셔터</span></button>
+    <p id="msg" role="status">셔터를 3초 동안 길게 눌러 냄새를 담아 보세요</p>
+    <!-- 갈림길: 필름이 나온 다음에만 보임, 글은 js/branch.js에서 바꿈 -->
+    <div class="fork2" id="fork" hidden>
+      <button id="c1" type="button"></button><button id="c2" type="button"></button><button id="c3" type="button" hidden></button><button id="c4" type="button" hidden></button><button id="c5" type="button" hidden></button>
+      <button id="home" type="button" aria-label="처음으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.6 10a7.5 7.5 0 1 1-.6 4.5"/></svg></button>
+    </div>
+    <!-- 설정: 네 가지 모두 사진기가 어떻게 찍을지를 정함 -->
+    <div class="keys" id="keys" role="group" aria-label="설정">
+      <p class="sn" aria-hidden="true">설정</p>
+      <fieldset class="dial"><legend>향의 세기</legend><label><input type="radio" name="power"><span>옅게</span></label><label><input type="radio" name="power" checked><span>보통</span></label><label><input type="radio" name="power"><span>짙게</span></label></fieldset>
+      <button id="auto" type="button" role="switch" aria-checked="false"><i aria-hidden="true"></i><span>한 번만 눌러 찍기</span></button>
+      <button id="snd" type="button" role="switch" aria-checked="true"><i aria-hidden="true"></i><span>소리</span></button>
+      <button id="near" type="button" role="switch" aria-checked="false"><i aria-hidden="true"></i><span>사람이 가까이 있음</span></button>
+    </div>
+  </div>
+  <!-- 앨범: 설정이 아니라 다른 화면으로 가는 연결이므로 조작판 밖에 둠 -->
+  <button id="albumb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h12.5a1.5 1.5 0 0 1 1.5 1.5v13.5H6.5A1.5 1.5 0 0 1 5 18ZM8.5 4.5v15M12 9h4"/></svg><span>앨범 <b id="count">0</b>장</span><span id="mini" aria-hidden="true"></span><span class="go">열어 보기 →</span></button>
+  <!-- 12주차부터 보임: 확장 기능으로 가는 연결 -->
+  <button id="timeb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>시간 보관함</span><small></small><span class="go">가 보기 ↓</span></button>
+  <button id="typeb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-4.5-3.4-7-6-7-9.2A3.8 3.8 0 0 1 12 8.6a3.8 3.8 0 0 1 7 2.2c0 3.2-2.5 5.8-7 9.2ZM12 5.5v-2"/></svg><span>향기 유형 검사</span><small></small><span class="go"></span></button>
+  </div>
+  <!-- 결말 고르기: 첫 화면부터 보이고, 하나를 누르면 셔터부터 그 결말까지 이어짐, 12주차까지는 네 가지, 13주차 전시부터 열 가지 -->
+  <div class="ways" id="ways">
+    <p id="wn" role="status">담은 냄새를 어떻게 쓸까</p>
+    <div data-first="간직함"><h2><button type="button" data-way="0">간직함</button></h2><ul><li><button type="button" data-way="00" aria-label="간직함, 지금 열어 봄"><img src="images/way_1.webp" width="480" height="270" alt=""><span>지금 열어 봄</span></button></li><li><button type="button" data-way="01" aria-label="간직함, 아껴 둠"><img src="images/way_2.webp" width="480" height="270" alt=""><span>아껴 둠</span></button></li><li class="more"><button type="button" data-way="02" aria-label="간직함, 방에 걸어 둠"><img src="images/way_5.webp" width="480" height="270" alt=""><span>방에 걸어 둠</span></button></li><li class="more"><button type="button" data-way="03" aria-label="간직함, 다른 냄새와 섞음"><img src="images/way_6.webp" width="480" height="270" alt=""><span>다른 냄새와 섞음</span></button></li><li class="more"><button type="button" data-way="04" aria-label="간직함, 서랍 깊이 숨김"><img src="images/way_7.webp" width="480" height="270" alt=""><span>서랍 깊이 숨김</span></button></li></ul><div class="slide"><button type="button" data-move="-1" aria-label="간직함 결말 앞으로 넘기기">←</button><button type="button" data-move="1" aria-label="간직함 결말 뒤로 넘기기">→</button></div></div>
+    <div data-first="보냄"><h2><button type="button" data-way="1">보냄</button></h2><ul><li><button type="button" data-way="10" aria-label="보냄, 이름을 적음"><img src="images/way_3.webp" width="480" height="270" alt=""><span>이름을 적음</span></button></li><li><button type="button" data-way="11" aria-label="보냄, 이름 없이 보냄"><img src="images/way_4.webp" width="480" height="270" alt=""><span>이름 없이 보냄</span></button></li><li class="more"><button type="button" data-way="12" aria-label="보냄, 미래의 나에게 보냄"><img src="images/way_8.webp" width="480" height="270" alt=""><span>미래의 나에게 보냄</span></button></li><li class="more"><button type="button" data-way="13" aria-label="보냄, 떠난 사람에게 보냄"><img src="images/way_9.webp" width="480" height="270" alt=""><span>떠난 사람에게 보냄</span></button></li><li class="more"><button type="button" data-way="14" aria-label="보냄, 바다에 띄움"><img src="images/way_10.webp" width="480" height="270" alt=""><span>바다에 띄움</span></button></li></ul><div class="slide"><button type="button" data-move="-1" aria-label="보냄 결말 앞으로 넘기기">←</button><button type="button" data-move="1" aria-label="보냄 결말 뒤로 넘기기">→</button></div></div>
+  </div>
+</section>
+
+<!-- 구역 사이를 잇는 말: 주차 화면에서는 보이지 않음 -->
+<p class="bridge">담아 둔 냄새는 언제까지 남아 있을까요?</p>
+
+<!-- 확장 기능, 시간 보관함: 봉인하면 그대로 남고, 두면 옅어지다가 보관소로 옮겨짐, 움직임은 js/time.js -->
+<section class="time" id="time" aria-labelledby="th">
+  <div class="tt"><h2 id="th" tabindex="-1">봉인해 지킬까, 사라지게 둘까</h2><p id="now" role="status"></p></div>
+  <div class="years"><div class="tl"><fieldset><legend>해 고르기</legend><label><input type="radio" name="era" checked><span><b>2050년</b>지금</span></label><label><input type="radio" name="era"><span><b>2051년</b>1년 뒤</span></label><label><input type="radio" name="era"><span><b>2060년</b>10년 뒤</span></label><label><input type="radio" name="era"><span><b>2080년</b>30년 뒤</span></label></fieldset><button id="flow" class="btn" type="button">30년 넘겨 보기</button></div>
+  <p id="demo">아직 담은 냄새가 없어 예시 세 장을 놓아 두었어요, 셔터로 냄새를 담으면 내 필름으로 바뀌어요</p>
+  <ul id="films"></ul></div>
+  <div class="lost"><h3>멸종된 냄새 보관소</h3><p>끝내 사라진 냄새는 이름과 기억만 남아 여기에 걸려요</p><div class="case" id="case"><div class="cpic" id="cpic" aria-hidden="true"></div><div id="ctext"></div></div><ul id="lost"></ul><p><button id="tocam" class="btn quiet" data-ic="←" type="button">사진기로 돌아가기</button></p></div>
+</section>
+
+<p class="bridge">이 사진기는 어디에 놓여 있었을까요?</p>
+
+<!-- 2 제품 이미지 세 장 -->
+<section class="shots" id="shots" aria-label="제품 이미지">
+  <figure class="big"><img src="images/03_use.webp" width="1920" height="1080" loading="lazy" alt="불이 켜진 빵집 앞에서 탁자 위 커피잔 옆에 놓인 향기 사진기의 뒷모습, 문에는 오늘까지 영업한다는 안내문이 붙어 있음"><figcaption>빵집의 마지막 저녁, 커피잔만 한 크기</figcaption></figure>
+  <figure><img src="images/01_front.jpg" width="1920" height="1080" loading="lazy" alt="향기 사진기의 정면, 왼쪽 위 셔터, 가운데 렌즈, 오른쪽 유리병, 아래로 나온 꽃 그림 필름"><figcaption>하늘색 금속 몸체에 셔터와 렌즈와 유리병이 하나씩</figcaption></figure>
+  <figure><img src="images/02_result.webp" width="1920" height="1080" loading="lazy" alt="밤의 난간 위에 놓인 향기 사진기 아래로 꽃 그림 필름이 나온 모습"><figcaption>셔터를 3초 누르면 아래로 필름이 나옴</figcaption></figure>
+</section>
+
+<p class="bridge">방금 담은 냄새, 누구와 나누고 싶나요?</p>
+
+<!-- 3 질문 -->
+<section class="end" id="end">
+  <img src="images/film_night.webp" width="1920" height="1080" loading="lazy" alt="">
+  <div><h2>떠난 사람의 냄새를<br>간직해도 괜찮을까</h2><p><button id="typee" class="btn" type="button">나의 향기 유형 알아보기</button> <button id="re" class="btn" type="button">다시 체험하기</button> <a class="btn" href="files/talk.pdf" target="_blank" rel="noopener">발표 자료 열기</a></p></div>
+</section>
+<div id="wbody" hidden></div>
+</main>
+<footer>
+  <p>이 전시의 물건은 2050년을 상상한 가상의 작품이며, 이미지는 AI로 제작했습니다</p>
+  <p>이미지: Claude로 만든 입체 장면을 Blender로 렌더링, 소리와 코드: Claude, 글꼴: Hahmlet, IBM Plex Sans KR, 나눔손글씨 펜</p>
+</footer>
+<!-- 앨범: 담은 필름이 쌓이고, 두 장을 고르면 섞임 -->
+<dialog id="book" aria-labelledby="bt">
+  <div class="bk">
+    <header><h2 id="bt">앨범</h2><button id="clear" class="btn" type="button">모두 비우기</button><button id="shut" class="btn quiet" data-ic="✕" type="button">닫기</button></header>
+    <p id="collection-progress"></p>
+    <p id="blank">아직 담은 냄새가 없어요, 셔터를 3초 눌러 보세요</p>
+    <ul id="shelf"></ul>
+    <details id="uncollected">
+      <summary>아직 담지 않은 냄새</summary>
+      <ul id="uncollected-list"></ul>
+      <button id="back-to-shutter" class="btn quiet" data-ic="←" type="button">셔터로 돌아가기</button>
+    </details>
+  </div>
+  <div class="act"><p id="tell" role="status"></p><button id="mixup" class="btn" type="button">두 장 섞기</button><button id="take" class="btn" type="button">이 필름 쓰기</button></div>
+</dialog>
+<!-- 향의 세기만큼 필름을 분홍으로 물들이는 색 막: 옅게, 보통, 짙게 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="dye0" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 .955 0 0 0  0 0 .97 0 0  0 0 0 1 0"/></filter><filter id="dye1" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 .83 0 0 0  0 0 .87 0 0  0 0 0 1 0"/></filter><filter id="dye2" color-interpolation-filters="sRGB"><feColorMatrix values=".96 0 0 0 0  0 .61 0 0 0  0 0 .68 0 0  0 0 0 1 0"/></filter></svg>
+<!-- 열 가지 결말: 고른 길에 따라 그림과 글이 달라짐 -->
+<dialog id="ending" aria-labelledby="et" data-e="open">
+  <div class="sc" aria-hidden="true">
+    <img id="eb" src="images/scene_bakery.webp" width="1920" height="1080" alt="">
+    <i class="air"></i>
+    <div id="ef"><div id="efi"></div></div>
+    <p id="el"></p>
+    <div id="ev"><img src="images/envelope.webp" width="1200" height="804" alt=""><div id="es"></div><b class="to">받는 사람</b><b class="fr2">보내는 사람</b><i class="mark8">2080</i></div>
+  </div>
+  <div class="et">
+    <ol class="flow" id="eflow" aria-label="다섯 걸음 가운데 세 번째까지 옴"></ol>
+    <p id="ep"></p>
+    <h2 id="et" tabindex="-1"></h2>
+    <p id="er"></p>
+    <ul id="eu"></ul>
+    <p id="ew"></p>
+    <p class="eb"><button id="on" class="btn" type="button">향기 유형 검사 →</button><button id="again" class="btn" type="button">다르게 골라 보기</button><button id="first" class="btn quiet" data-ic="↺" type="button">처음으로</button></p>
+  </div>
+</dialog>
+<!-- 향기 유형 검사: 결말에서 이어지는 두 장면과 결과를 js/type.js에서 바꿔 넣음 -->
+<dialog id="typed" aria-labelledby="tyh"><div class="sc" aria-hidden="true"><img id="tbg" src="images/stage_on.webp" width="1920" height="1080" alt=""><div id="tf"></div><p id="tn"></p></div><div id="ty"></div></dialog>
+<script src="js/capture.js"></script>
+<script src="js/album.js"></script>
+<script src="js/branch.js"></script>
+<script src="js/case.js"></script><script src="js/time.js"></script><script src="js/type.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/course.js"></script>
+<script src="js/steam.js"></script>
+</body>
+</html>

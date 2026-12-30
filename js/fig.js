@@ -1,5 +1,5 @@
 /* 본문에 넣는 표, 도판, 비교, 확인 문제, 정리표: js/show01.js ~ show15.js에서 내용을 넣어 씀
-   표와 그림의 번호는 css/show.css에서 나오는 차례대로 붙음 */
+   표와 그림에는 번호를 붙이지 않음 */
 const FIG=(()=>{
 /* 누를 수 있는 곳에는 모두 이 안내를 붙임: 무엇을 누르면 무엇이 보이는지 적음 */
 const tap=t=>`<p class="tap"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V4.5a1.75 1.75 0 0 1 3.5 0V10l5.2 1.1a2.4 2.4 0 0 1 1.9 2.7l-.7 4.4A3.4 3.4 0 0 1 15.5 21h-3.3a3.4 3.4 0 0 1-2.7-1.3L5.3 14.4a1.6 1.6 0 0 1 2.4-2.1L9 13.5z"/></svg>눌러 보기</b>${t}</p>`;
@@ -33,10 +33,13 @@ const tree=(cap,rows)=>tab(cap,['폴더와 파일','담는 것','만드는 주�
 const fork=(cap,root,a)=>`<div class="fork"><p class="cap">${cap}</p><p class="rt">${root}</p><ul>${a.map(x=>`<li><b>${x[0]}</b><ul>${x[1].map(y=>`<li><b>${y[0]}</b><span>${y[1]}</span></li>`).join('')}</ul></li>`).join('')}</ul></div>`;
 /* 골라 보기: [물음, [[고를 말, 다음 물음이나 결과], ...]]이며 고른 길을 위에 이어 보여 줌 */
 let PK;const pick=(cap,node)=>{PK=node;return `<div class="pk" id="pk"><p class="cap">${cap}</p>${tap('버튼을 눌러 하나씩 고르면 고른 길과 결과가 보임')}<div class="pg"><div><p class="pq" id="pq"></p><div id="pb"></div></div><div class="rs" aria-live="polite"><p class="pt" id="pp"></p><p id="pr"></p></div></div></div>`};
-/* 예시 상자: 전 주차가 같은 모양이며, 예시 표시 옆에 무엇의 예시인지 적음 */
+/* 예시 상자: note는 표나 글의 제목이 없는 예시에서만 제목으로 보이고, 나머지는 향기 사진기 예시인지 가리는 데만 씀(js/week.js) */
 const sam=(note,t)=>`<div class="sam"><p class="sl"><b>예시</b>${note}</p>${t}</div>`;
 /* 개념을 이해하기 위한 예시: 일상 물건으로 살펴보며, 무엇을 살펴보는지 적음 */
 const egs=(what,t)=>sam(`개념을 이해하기 위해 ${what} 살펴봄`,t);
+/* 교수가 향기 사진기로 직접 만든 예시에 붙이는 딱지 */
+const BY='<b class="by">향기 사진기 샘플</b>';
+const cap=(t,x)=>`<div class="cp"><p class="cap">${t}</p>${x}</div>`;
 const run=()=>{
 if($('pk')){const go=(node,way)=>{const end=typeof node==='string';$('pp').textContent=way.length?'내가 고른 길: '+way.join(' → '):'아직 고르지 않음';$('pq').textContent=end?'모두 골랐음':node[0];$('pr').textContent=end?'결과: '+node:way.length?'하나 더 고르면 결과가 보임':'누르면 여기에 결과가 보임';$('pr').className=end?'got':'';$('pb').innerHTML=(end?[['처음부터 다시 고르기']]:node[1]).map((x,i)=>`<button type="button" data-i="${i}">${x[0]}</button>`).join('');
 $('pb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=end?0:node[1][b.dataset.i];x?go(x[1],[...way,x[0]]):go(PK,[]);$('pb').querySelector('button').focus({preventScroll:true})}};go(PK,[])}
@@ -47,4 +50,4 @@ const go=()=>{if(t0)return;t0=Date.now();say('작동 중','켜지고 있어요, 
 b.onpointerdown=go;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>end(0);b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();go()}};b.onkeyup=b.onblur=()=>end(0)}
 if($('cr')){const L=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
 const f=()=>{const x=L($('cf').value),y=L($('cb').value),r=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);$('cs').style.color=$('cf').value;$('cs').style.background=$('cb').value;$('cv').textContent=(Math.floor(r*10)/10).toFixed(1)+':1, '+(r>=4.5?'본문 글자로 쓸 수 있음':'4.5:1보다 낮아 읽기 어려움')};$('cf').oninput=$('cb').oninput=f;f()}};
-return {slot,wire,sam,egs,tap,fork,pick,tab,ill,flow,doc,code,shut,ratio,talk,quiz,form,tree,run}})();
+return {BY,cap,slot,wire,sam,egs,tap,fork,pick,tab,ill,flow,doc,code,shut,ratio,talk,quiz,form,tree,run}})();

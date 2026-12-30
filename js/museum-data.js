@@ -3,7 +3,7 @@
 const MUSEUM={
 /* 반이 늘면 시트의 탭 이름을 그대로 더함 */
 rooms:['A반'],
-/* 시트에 “도장” 칸이 있으면 이 수보다 적거나 비어 있는 작품은 준비 중 전시실에 둠 */
+/* 시트에 “올린 주차” 칸이 있으면 이 수보다 적거나 비어 있는 작품은 공개 전시에서 제외함 */
 pass:10,
 sheet:SHEET.match(/\/d\/([^/]+)/)[1]};
 /* 깃허브 주소만 받아들이고, 저장소 주소를 적었으면 웹 주소로 바꿈 */
@@ -12,7 +12,7 @@ let h=u.hostname.toLowerCase(),p=u.pathname.replace(/index\.html$/,'');
 if(h==='github.com'){const [a,b]=p.split('/').filter(Boolean);if(!a||!b)return '';h=a.toLowerCase()+'.github.io';p='/'+b.replace(/\.git$/,'')+'/'}
 return /^[a-z\d-]+\.github\.io$/.test(h)?`https://${h}${p.replace(/\/*$/,'/')}`:''};
 /* 표의 첫 줄에서 칸 이름을 찾아 작품 목록으로 바꿈 */
-const works=(rows,room)=>{const at=k=>(rows[0]||[]).findIndex(c=>String(c).replace(/\s/g,'').includes(k)),t=at('주제'),a=at('주소'),s=at('도장'),n=at('학번');
+const works=(rows,room)=>{const at=k=>(rows[0]||[]).findIndex(c=>String(c).replace(/\s/g,'').includes(k)),t=at('주제'),a=at('주소'),s=at('올린주차'),n=at('학번');
 if(t<0||a<0)throw Error('주제와 깃허브주소 칸을 찾지 못함');
 return rows.slice(1).map(r=>({room,id:n<0?'':String(r[n]??'').trim().slice(0,12),t:String(r[t]??'').trim().slice(0,40),u:site(r[a]),s:s<0?MUSEUM.pass:+r[s]||0})).filter(w=>w.t||w.u).map(w=>({...w,t:w.t||'제목을 정하는 중',on:!!w.u&&w.s>=MUSEUM.pass}))};
 /* 방법 1, 웹에 올린 페이지: 링크로 볼 수 있는 시트를 바로 읽음 */
@@ -40,53 +40,38 @@ const SAMPLE_DRAWINGS = [
 `<rect x="100" y="170" width="200" height="130" rx="46" fill="#fff" ${sampleStroke}/><g class="lid"><path d="M100 190v-14a46 46 0 0 1 46-46h108a46 46 0 0 1 46 46v14Z" fill="#d92b1f" ${sampleStroke}/></g><circle class="bl" cx="200" cy="246" r="9" fill="#d92b1f"/>`,
 `<circle cx="200" cy="220" r="110" fill="#fff" ${sampleStroke}/><path d="M110 120 150 90M290 120 250 90M140 316l-22 26M260 316l22 26" fill="none" ${sampleStroke}/><path class="mh" d="M200 220V140" fill="none" ${sampleStroke}/><path d="M200 220l46 26" fill="none" ${sampleStroke}/><circle cx="200" cy="220" r="9" fill="#d92b1f"/>`];
 
-/* 각 물건의 그림 크기와 중심을 맞춰 작은 전시 썸네일에서도 실루엣이 보이게 함 */
-const samplePortrait = [
-  {mid: [200, 184], scale: .80, paper: '#decbb0', light: '#f7eee0', tint: '#a84237'},
-  {mid: [244, 210], scale: .76, paper: '#aeb8a8', light: '#e4e8d6', tint: '#94503b'},
-  {mid: [200, 213], scale: .83, paper: '#b47b68', light: '#edc3a3', tint: '#762e29'},
-  {mid: [200, 234], scale: 1.2, paper: '#afada0', light: '#e9e5d6', tint: '#97483a'},
-  {mid: [200, 220], scale: .89, paper: '#c3a373', light: '#f0ddba', tint: '#a54335'},
-];
+/* 가로 전시에서 다른 분야의 예시를 번갈아 보여 줌 */
+const orderedSamples = (() => {
+  const categories = new Map();
+  for (const work of ADDITIONAL_MUSEUM_SAMPLES) {
+    if (!categories.has(work.visual)) categories.set(work.visual, []);
+    categories.get(work.visual).push(work);
+  }
+  const groups = [...categories.values()];
+  const rounds = Math.max(0, ...groups.map(group => group.length));
+  return Array.from({length: rounds}, (_, index) => groups.map(group => group[index]).filter(Boolean)).flat();
+})();
 
-const sampleThumbnail = (drawing, {mid: [x, y], scale, paper, light, tint}) => {
-  const art = drawing.replaceAll('#d92b1f', tint);
-  return 'data:image/svg+xml,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
-      <defs>
-        <radialGradient id="paper" cx="47%" cy="41%" r="73%">
-          <stop stop-color="${light}"/>
-          <stop offset="1" stop-color="${paper}"/>
-        </radialGradient>
-        <filter id="shadow" x="-30%" y="-30%" width="160%" height="175%">
-          <feDropShadow dx="3" dy="9" stdDeviation="11" flood-color="#271913" flood-opacity=".23"/>
-        </filter>
-      </defs>
-      <rect width="480" height="300" fill="url(#paper)"/>
-      <g transform="translate(240 148) scale(${scale}) translate(${-x} ${-y})" filter="url(#shadow)">${art}</g>
-    </svg>`
-  );
-};
-
-/* 작품이 하나도 없을 때 보여 줄 예시: 향기 사진기는 완성 샘플로, 나머지는 pages/sample.html로 이어짐 */
+/* 향기 사진기는 완성 샘플로, 그 밖의 예시 작품은 sample.html로 이어짐 */
 const SAMPLE = [
   {
     t: '향기 사진기',
     im: ['../images/museum_1.jpg', '../images/museum_2.jpg', '../images/museum_3.jpg'],
     d: '셔터를 누르면 그 순간의 냄새가 필름에 담기는 사진기',
   },
-  {t: '따라오는 우산', d: '두고 멀어지면 주인을 부르는 우산'},
-  {t: '말하는 화분', d: '목마른 때를 알려 주는 화분'},
-  {t: '기분을 아는 스탠드', d: '하루의 기분에 맞춰 빛이 바뀌는 스탠드'},
-  {t: '기다리는 이어폰 케이스', d: '한쪽이 빠지면 닫히지 않는 케이스'},
-  {t: '잠을 지키는 알람 시계', d: '깊이 잠든 때를 피해 깨우는 시계'},
-].map((work, index) => ({
+  {image: 'umbrella', t: '따라오는 우산', d: '두고 멀어지면 주인을 부르는 우산'},
+  {image: 'planter', t: '말하는 화분', d: '목마른 때를 알려 주는 화분'},
+  {image: 'lamp', t: '기분을 아는 스탠드', d: '하루의 기분에 맞춰 빛이 바뀌는 스탠드'},
+  {image: 'earbuds', t: '기다리는 이어폰 케이스', d: '한쪽이 빠지면 닫히지 않는 케이스'},
+  {image: 'clock', t: '잠을 지키는 알람 시계', d: '깊이 잠든 때를 피해 깨우는 시계'},
+  ...orderedSamples.map(work => ({...work, prototype: true})),
+].map(({image, ...work}, index) => ({
   ...work,
-  im: work.im || [sampleThumbnail(SAMPLE_DRAWINGS[index - 1], samplePortrait[index - 1])],
-  id: index ? String(20270000 + index) : '교수',
+  im: image ? [`../images/museum-collection/${image}.webp`] : work.im,
+  aiImage: Boolean(image),
+  id: index ? `예시 ${String(index + 1).padStart(2, '0')}` : '교수',
   room: '예시',
-  a: `아이디.github.io/${index ? 20270000 + index : 'scent-camera'}`,
-  u: index ? `sample.html#work-${index}` : 'https://claude.ai/artifact/WkLbAh2pNP8GbyWzhyhYpy',
+  u: index ? `sample.html#work-${index}` : window.claude?.use ? 'https://claude.ai/artifact/WkLbAh2pNP8GbyWzhyhYpy' : '../scent-camera-sample/exhibition/index.html',
   p: index ? '' : 'talk.html',
   on: true,
   ex: true,
