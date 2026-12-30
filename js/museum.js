@@ -59,6 +59,7 @@ const findImage = (work, index) => {
   if (!foundImages.has(work)) foundImages.set(work, []);
   const sources = foundImages.get(work);
   sources[index] ??= (async () => {
+    if (work.prototype) return index === 0 ? sampleConceptCover(work) : '';
     if (work.im) return work.im[index] ? loadImage(work.im[index]) : '';
     if (!work.u) return '';
     for (const extension of extensions) {
@@ -91,9 +92,9 @@ const observer = typeof IntersectionObserver === 'function' ? new IntersectionOb
 }, {rootMargin: '300px'}) : null;
 
 const workMeta = work => {
-  const label = work.ex ? '예시 작품' : work.room;
-  const author = work.id ? (work.ex ? work.id : `학번 ${work.id}`) : '';
-  return [label, author].filter(Boolean).join(' · ');
+  if (work === facultyWork) return '교수 샘플';
+  if (work.ex) return work.id;
+  return [work.room, work.id && `학번 ${work.id}`].filter(Boolean).join(' · ');
 };
 
 const linkTo = (link, work) => {
@@ -194,18 +195,10 @@ dialog.addEventListener('close', () => {
   opener = null;
 });
 
-const card = (work, hasRoomHeading) => {
-  const item = create('li', 'wk');
+const card = work => {
+  const item = create('li', work === facultyWork ? 'wk faculty-card' : 'wk');
   const label = create('div', 'pl');
-  label.append(create('p', 'work-meta', workMeta(work)), create(hasRoomHeading ? 'h4' : 'h3', '', work.t));
-  if (!work.on) {
-    const cloth = create('div', 'fr');
-    cloth.append(create('span', 'cloth'));
-    label.append(create('p', 'work-desc', '전시 준비 중'));
-    item.append(cloth, label);
-    return item;
-  }
-
+  label.append(create('p', 'work-meta', workMeta(work)), create('h3', '', work.t));
   const frame = create('button', 'fr');
   const media = create('span', 'pi');
   frame.type = 'button';
@@ -215,7 +208,9 @@ const card = (work, hasRoomHeading) => {
     opener = frame;
     view(visibleWorks.indexOf(work));
   };
-  frame.append(media, create('span', 'frame-action', '크게 보기'));
+  const detailMark = create('span', 'frame-action');
+  detailMark.setAttribute('aria-hidden', 'true');
+  frame.append(media, detailMark);
   if (observer && !work.im) {
     media.append(poster(work.t));
     mediaWorks.set(media, work);
@@ -236,14 +231,19 @@ const card = (work, hasRoomHeading) => {
 const carouselUpdates = new WeakMap();
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const hover = matchMedia('(hover: hover)');
-const rotationDelay = 3600;
+const rotationPace = 5200;
+const rotationSpeedLimit = 52;
+const interactionDelay = 1000;
 let rotationChoice;
 const rotationEnabled = () => rotationChoice ?? !motion.matches;
 const carouselRotation = new Map();
-setInterval(() => {
-  const now = performance.now();
-  for (const {tick} of carouselRotation.values()) tick(now);
-}, 200);
+const rollGalleries = now => {
+  if (rotationEnabled() && !document.hidden) {
+    for (const {tick} of carouselRotation.values()) tick(now);
+  }
+  requestAnimationFrame(rollGalleries);
+};
+requestAnimationFrame(rollGalleries);
 motion.addEventListener('change', () => {
   for (const {update} of carouselRotation.values()) update();
 });
@@ -265,7 +265,7 @@ const arrow = (name, label, path) => {
   return button;
 };
 
-const carousel = (wall, section) => {
+const carousel = (wall, section, works) => {
   const controls = create('div', 'carousel-controls');
   const back = arrow('carousel-prev', '이전 작품으로 이동', 'm14 5-7 7 7 7');
   const forward = arrow('carousel-next', '다음 작품으로 이동', 'm10 5 7 7-7 7');
@@ -273,52 +273,143 @@ const carousel = (wall, section) => {
   const toggle = arrow('carousel-play', '전시 자동 넘기기', '');
   const toggleIcon = toggle.querySelector('path');
   controls.append(back, position, forward, toggle);
-  const cards = [...wall.children];
+  let workCount = 0;
+  const columns = [...wall.children].map(element => {
+    const cards = [...element.querySelectorAll('.wk')];
+    const start = workCount;
+    workCount += cards.length;
+    return {element, cards, start, end: workCount};
+  });
   const maxScroll = () => Math.max(0, wall.scrollWidth - wall.clientWidth);
   const scrollTo = left => wall.scrollTo({left, behavior: motion.matches ? 'instant' : 'smooth'});
-  const edges = () => {
-    const left = wall.getBoundingClientRect().left + wall.clientLeft;
-    return [left, left + wall.clientWidth];
+  const instant = left => {
+    wall.classList.add('is-rolling');
+    wall.scrollTo({left, behavior: 'instant'});
+  };
+  const modulo = (value, span) => (value % span + span) % span;
+  let buffer = [];
+  let bufferSize = 0;
+  let origin = 0;
+  let period = 0;
+  let pitch = 0;
+  let cardWidth = 0;
+  let inset = 0;
+  const wrap = (left, tolerance = .55) => {
+    if (!period) return left;
+    const offset = modulo(left - origin, period);
+    return offset < tolerance || period - offset < tolerance ? origin : origin + offset;
+  };
+
+  const copyColumn = index => {
+    const column = columns[index];
+    const duplicate = column.element.cloneNode(true);
+    duplicate.classList.add('carousel-buffer');
+    duplicate.setAttribute('aria-hidden', 'true');
+    duplicate.querySelectorAll('.wk').forEach((card, row) => {
+      const media = card.querySelector('.pi');
+      const work = works[column.start + row];
+      if (work && media && !media.querySelector('img')) {
+        if (observer) {
+          mediaWorks.set(media, work);
+          observer.observe(media);
+        } else {
+          showImage(media, work);
+        }
+      }
+      const duplicateFrame = card.querySelector('button.fr');
+      if (duplicateFrame) duplicateFrame.onclick = () => {
+        const realFrame = column.cards[row].querySelector('button.fr');
+        const offset = realFrame.getBoundingClientRect().left - duplicateFrame.getBoundingClientRect().left;
+        instant(wall.scrollLeft + offset);
+        realFrame.click();
+      };
+    });
+    for (const part of duplicate.querySelectorAll('button, a')) part.tabIndex = -1;
+    return duplicate;
+  };
+
+  const setBuffers = length => {
+    for (const duplicate of buffer) {
+      for (const media of duplicate.querySelectorAll('.pi')) observer?.unobserve(media);
+      duplicate.remove();
+    }
+    bufferSize = length;
+    const head = columns.slice(0, length).map((_, index) => copyColumn(index));
+    const tail = columns.slice(columns.length - length).map((_, index) => copyColumn(columns.length - length + index));
+    buffer = [...tail, ...head];
+    wall.prepend(...tail);
+    wall.append(...head);
   };
 
   const sync = () => {
-    if (!wall.isConnected || !wall.clientWidth) return;
-    const [left, right] = edges();
-    const visible = cards.flatMap((item, index) => {
-      const bounds = item.getBoundingClientRect();
-      const width = Math.min(right, bounds.right) - Math.max(left, bounds.left);
-      return width >= bounds.width / 2 ? [index + 1] : [];
-    });
-    const first = visible[0] || 1;
-    const last = visible.at(-1) || first;
-    const range = first === last ? String(first) : `${first}–${last}`;
-    const label = `${range} / ${cards.length}`;
+    if (!wall.isConnected || !pitch) return;
+    const from = (wall.scrollLeft - origin - inset - cardWidth / 2) / pitch;
+    const firstSlot = Math.max(-bufferSize, Math.ceil(from));
+    const lastSlot = Math.min(columns.length + bufferSize - 1, Math.floor(from + wall.clientWidth / pitch));
+    const first = columns[modulo(firstSlot, columns.length)].start + 1;
+    const last = columns[modulo(lastSlot, columns.length)].end;
+    const range = (start, end) => start === end ? String(start) : `${start}–${end}`;
+    const visible = first > last ? `${range(first, workCount)} · ${range(1, last)}` : range(first, last);
+    const label = `${visible} / ${workCount}`;
     if (position.textContent !== label) position.textContent = label;
-    back.disabled = wall.scrollLeft <= 1;
-    forward.disabled = wall.scrollLeft >= maxScroll() - 1;
-    toggle.disabled = maxScroll() <= 1;
+    back.disabled = !period;
+    forward.disabled = !period;
+    toggle.disabled = !period;
   };
 
-  const snapPoints = () => {
-    const [left] = edges();
-    const scrollPadding = parseFloat(getComputedStyle(wall).paddingLeft) || 0;
-    const max = maxScroll();
-    return [0, ...cards.map(item => {
-      const offset = wall.scrollLeft + item.getBoundingClientRect().left - left - scrollPadding;
-      return Math.min(max, Math.max(0, offset));
-    }), max];
+  const measure = () => {
+    if (!wall.isConnected || !wall.clientWidth) return;
+    const first = columns[0].element.getBoundingClientRect();
+    const second = columns[1]?.element.getBoundingClientRect();
+    const last = columns.at(-1).element.getBoundingClientRect();
+    const style = getComputedStyle(wall);
+    const padding = parseFloat(style.paddingLeft) || 0;
+    const usable = wall.clientWidth - padding - (parseFloat(style.paddingRight) || 0);
+    const newPitch = second ? second.left - first.left : first.width;
+    if (newPitch <= 0) return;
+    const length = columns.length > 1 && last.right - first.left > usable + 1
+      ? Math.min(columns.length, Math.ceil(wall.clientWidth / newPitch) + 2) : 0;
+    const resized = length !== bufferSize || Math.abs(pitch - newPitch) > .1 || inset !== padding;
+    if (!resized) {
+      sync();
+      return;
+    }
+    const progress = period ? (wrap(wall.scrollLeft) - origin) / period : 0;
+    if (length !== bufferSize) setBuffers(length);
+    inset = padding;
+    pitch = newPitch;
+    cardWidth = first.width;
+    const shifted = columns[0].element.getBoundingClientRect().left;
+    origin = length ? wall.scrollLeft + shifted - wall.getBoundingClientRect().left - wall.clientLeft - inset : 0;
+    period = length ? buffer[length].getBoundingClientRect().left - shifted : 0;
+    if (period) pitch = period / columns.length;
+    defer();
+    if (period) instant(origin + progress * period);
+    else {
+      wall.classList.remove('is-rolling');
+      wall.scrollLeft = 0;
+    }
+    sync();
   };
   const step = direction => {
-    const points = snapPoints();
-    const target = direction < 0
-      ? points.findLast(point => point < wall.scrollLeft - 1)
-      : points.find(point => point > wall.scrollLeft + 1);
-    if (target !== undefined) scrollTo(target);
+    if (!period) return;
+    const left = wrap(wall.scrollLeft);
+    if (Math.abs(left - wall.scrollLeft) > 1) instant(left);
+    const slot = (left - origin + direction) / pitch;
+    const index = direction < 0 ? Math.ceil(slot) - 1 : Math.floor(slot) + 1;
+    scrollTo(origin + index * pitch);
   };
-  /* 화면에 보이는 전시실을 자동으로 넘기되 관람 중에는 기다림 */
-  let nextTurn = 0;
+
+  /* 중복 카드와 같은 위치의 원본으로 옮겨 화면이 끊기지 않고 돌아감 */
+  let resumeAt = 0;
+  let lastFrame;
+  let rollingLeft;
   let activePointer;
-  const defer = () => { nextTurn = performance.now() + rotationDelay; };
+  const defer = (now = performance.now()) => {
+    lastFrame = undefined;
+    rollingLeft = undefined;
+    resumeAt = now + interactionDelay;
+  };
   const updateRotation = () => {
     const enabled = rotationEnabled();
     toggle.setAttribute('aria-pressed', String(enabled));
@@ -327,21 +418,26 @@ const carousel = (wall, section) => {
     defer();
   };
   const tick = now => {
-    if (!rotationEnabled() || !wall.isConnected || maxScroll() <= 1 || document.hidden || dialog.open ||
-        activePointer != null || section.contains(document.activeElement) || (hover.matches && section.matches(':hover'))) {
-      nextTurn = now + rotationDelay;
+    const focus = document.activeElement;
+    if (!wall.isConnected || !period || dialog.open || activePointer != null ||
+        wall.contains(focus) || (controls.contains(focus) && focus.matches(':focus-visible')) ||
+        (hover.matches && (section.matches(':hover') || controls.matches(':hover')))) {
+      defer(now);
       return;
     }
     const rect = wall.getBoundingClientRect();
     const onscreen = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0);
     if (rect.height <= 0 || onscreen < Math.min(rect.height, innerHeight) * .55) {
-      nextTurn = now + rotationDelay;
+      defer(now);
       return;
     }
-    if (now < nextTurn) return;
-    nextTurn = now + rotationDelay;
-    if (wall.scrollLeft >= maxScroll() - 1) wall.scrollTo({left: 0, behavior: 'instant'});
-    else step(1);
+    if (now < resumeAt) return;
+    if (lastFrame === undefined) rollingLeft = wrap(wall.scrollLeft);
+    const elapsed = lastFrame === undefined ? 0 : Math.min(now - lastFrame, 50);
+    lastFrame = now;
+    const speed = Math.min(pitch / rotationPace, rotationSpeedLimit / 1000);
+    rollingLeft = wrap(rollingLeft + speed * elapsed, 0);
+    instant(rollingLeft);
   };
   toggle.onclick = () => {
     rotationChoice = !rotationEnabled();
@@ -364,7 +460,8 @@ const carousel = (wall, section) => {
       step(event.key === 'ArrowLeft' ? -1 : 1);
     } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
-      scrollTo(event.key === 'Home' ? 0 : maxScroll());
+      defer();
+      if (period) scrollTo(event.key === 'Home' ? origin : origin + period - pitch);
     }
   };
 
@@ -377,7 +474,7 @@ const carousel = (wall, section) => {
       activePointer = event.pointerId;
       defer();
     }
-    if (event.pointerType !== 'mouse' || event.button !== 0 || maxScroll() <= 1) return;
+    if (event.pointerType !== 'mouse' || event.button !== 0 || !period) return;
     drag = {id: event.pointerId, x: event.clientX, y: event.clientY, left: wall.scrollLeft, moved: false};
   });
   wall.addEventListener('pointermove', event => {
@@ -404,10 +501,9 @@ const carousel = (wall, section) => {
     drag = null;
     if (!dragged) return;
     suppressClick = true;
-    const left = wall.scrollLeft;
-    const closest = snapPoints().reduce((best, point) => Math.abs(point - left) < Math.abs(best - left) ? point : best);
+    const closest = origin + Math.round((wall.scrollLeft - origin) / pitch) * pitch;
     wall.classList.remove('is-dragging');
-    scrollTo(closest);
+    scrollTo(Math.max(0, Math.min(maxScroll(), closest)));
     sync();
   };
   wall.addEventListener('pointerup', finish);
@@ -417,7 +513,10 @@ const carousel = (wall, section) => {
     if (drag?.id === event.pointerId && !drag.moved) drag = null;
     if (event.pointerType === 'mouse' && !wall.hasPointerCapture(event.pointerId)) finish(event);
   });
-  wall.addEventListener('wheel', defer, {passive: true});
+  wall.addEventListener('wheel', () => defer(), {passive: true});
+  wall.addEventListener('mousedown', event => {
+    if (event.target.closest('.carousel-buffer')) event.preventDefault();
+  });
   wall.addEventListener('dragstart', event => {
     if (drag) event.preventDefault();
   });
@@ -429,31 +528,108 @@ const carousel = (wall, section) => {
   }, true);
 
   let frame;
+  let settle;
   wall.addEventListener('scroll', () => {
+    if (lastFrame === undefined) {
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const focus = document.activeElement;
+        if (!wall.isConnected || !period || lastFrame !== undefined || dialog.open ||
+            activePointer != null || (focus !== wall && wall.contains(focus))) return;
+        const left = wrap(wall.scrollLeft);
+        if (Math.abs(left - wall.scrollLeft) > 1) instant(left);
+      }, 140);
+    }
     if (frame != null) return;
     frame = requestAnimationFrame(() => {
       frame = undefined;
       sync();
     });
   }, {passive: true});
-  carouselUpdates.set(wall, sync);
+  carouselUpdates.set(wall, measure);
   carouselResize?.observe(wall);
-  requestAnimationFrame(sync);
+  requestAnimationFrame(measure);
   return controls;
 };
 
-const hall = (list, name = '', pending = false) => {
-  const section = create('section', pending ? 'hall off' : 'hall');
-  const header = create('header', 'hall-head');
+const hall = list => {
+  const section = create('section', 'hall');
   const wall = create('ul', 'wall');
-  for (const work of list) wall.append(card(work, Boolean(name)));
-  if (name) header.append(create('h3', '', name));
+  for (const work of list) {
+    const column = create('li', 'carousel-column');
+    const stack = create('ul');
+    stack.append(card(work));
+    column.append(stack);
+    wall.append(column);
+  }
   if (list.length > 1) wall.tabIndex = 0;
-  wall.setAttribute('aria-label', name ? `${name} 작품` : '전시 작품');
-  header.append(carousel(wall, section));
-  section.append(header, wall);
+  wall.setAttribute('aria-label', '전시 작품');
+  $('exhibit-actions').append(carousel(wall, section, list));
+  section.append(wall);
   return section;
 };
+
+const facultyWork = SAMPLE[0];
+const sampleWorks = SAMPLE.slice(1);
+const catalogToggle = $('catalog-toggle');
+const catalogSearch = $('catalog-search');
+const catalogStatus = $('catalog-status');
+const halls = $('halls');
+const actions = $('exhibit-actions');
+
+let catalogWorks = [];
+let catalogExpanded = false;
+let gridVisible;
+
+const normalizeQuery = value => value.normalize('NFKC').toLowerCase();
+const searchableText = work => normalizeQuery([
+  work.t, work.d, work.scene, work.q, work.action, work.result,
+  work.ex ? (work === facultyWork ? '교수 샘플' : '예시 작품') : `학번 ${work.id || ''} ${work.room || ''}`,
+].filter(Boolean).join(' '));
+
+const catalogGrid = list => {
+  if (!list.length) return create('p', 'catalog-empty', '검색어에 맞는 작품이 없습니다.');
+  const grid = create('ul', 'catalog-grid');
+  grid.setAttribute('aria-label', '전시 작품');
+  grid.append(...list.map(card));
+  return grid;
+};
+
+const renderCatalog = () => {
+  const query = normalizeQuery(catalogSearch.value).trim();
+  const keywords = query.split(/\s+/).filter(Boolean);
+  const matches = query ? catalogWorks.filter(work => {
+    const searchable = searchableText(work);
+    return keywords.every(keyword => searchable.includes(keyword));
+  }) : catalogWorks;
+  const showGrid = catalogExpanded || Boolean(query);
+  catalogToggle.setAttribute('aria-expanded', String(showGrid));
+  catalogToggle.textContent = showGrid ? '접기' : '전체 펼쳐보기';
+  if (catalogStatus) catalogStatus.textContent = query ? `검색 결과 ${matches.length}점` : '';
+  $('work-count').textContent = `작품 ${catalogWorks.length}점`;
+  $('sample-credit').hidden = !matches.some(work => work.aiImage);
+  if (gridVisible === showGrid && matches.length === visibleWorks.length &&
+      matches.every((work, index) => work === visibleWorks[index])) return;
+
+  const controls = actions.querySelector('.carousel-controls');
+  const focusWasInGallery = halls.contains(document.activeElement) || controls?.contains(document.activeElement);
+  if (dialog.open) dialog.close();
+  observer?.disconnect();
+  carouselResize?.disconnect();
+  carouselRotation.clear();
+  controls?.remove();
+  visibleWorks = matches;
+  gridVisible = showGrid;
+  halls.replaceChildren(showGrid ? catalogGrid(visibleWorks) : hall(visibleWorks));
+  if (focusWasInGallery) $('exhibit-title').focus({preventScroll: true});
+};
+
+catalogToggle.onclick = () => {
+  catalogExpanded = !gridVisible;
+  if (!catalogExpanded) catalogSearch.value = '';
+  renderCatalog();
+};
+catalogSearch.addEventListener('input', renderCatalog);
 
 let signature = '';
 const hang = (list, message) => {
@@ -461,28 +637,8 @@ const hang = (list, message) => {
   const incoming = JSON.stringify(list);
   if (incoming === signature) return;
   signature = incoming;
-  const halls = $('halls');
-  const focusWasInGallery = halls.contains(document.activeElement);
-  if (dialog.open) dialog.close();
-  observer?.disconnect();
-  carouselResize?.disconnect();
-  carouselRotation.clear();
-  const rooms = new Map();
-  const pending = [];
-  visibleWorks = list.filter(work => work.on);
-  for (const work of list) {
-    if (work.on) {
-      if (!rooms.has(work.room)) rooms.set(work.room, []);
-      rooms.get(work.room).push(work);
-    } else {
-      pending.push(work);
-    }
-  }
-  const galleries = [...rooms].map(([room, works]) => hall(works, room === '예시' ? '' : room));
-  if (pending.length) galleries.push(hall(pending, '준비 중 전시실', true));
-  halls.replaceChildren(...galleries);
-  if (focusWasInGallery) $('exhibit-title').focus({preventScroll: true});
-  if ($('work-count')) $('work-count').textContent = `작품 ${visibleWorks.length}점`;
+  catalogWorks = [facultyWork, ...list];
+  renderCatalog();
 };
 
 const retry = $('re');
@@ -490,15 +646,19 @@ const load = async () => {
   retry.disabled = true;
   $('say').textContent = '과제 시트에서 작품을 불러오는 중입니다.';
   try {
-    const works = await loadWorks();
-    const count = works.filter(work => work.on).length;
-    if (count) hang(works, `과제 시트의 작품 ${count}점을 전시합니다.`);
-    else hang([...SAMPLE, ...works], '학생 작품이 등록되면 이곳에 전시됩니다. 지금은 예시 작품을 볼 수 있습니다.');
+    const works = (await loadWorks()).filter(work => work.on);
+    const count = works.length;
+    const examples = sampleWorks.slice(0, Math.max(0, sampleWorks.length - count));
+    if (count) {
+      hang([...works, ...examples], `학생 작품 ${count}점 · 교수 및 기타 예시 ${examples.length + 1}점`);
+    } else {
+      hang([...sampleWorks, ...works], `학생 작품이 등록되기 전까지 예시 ${SAMPLE.length}점을 전시합니다.`);
+    }
   } catch {
-    if (visibleWorks.some(work => !work.ex)) {
+    if (catalogWorks.some(work => !work.ex)) {
       $('say').textContent = '과제 시트에 연결하지 못했습니다. 이전에 불러온 작품을 볼 수 있습니다.';
     } else {
-      hang(SAMPLE, '과제 시트에 연결하지 못했습니다. 예시 작품을 볼 수 있습니다.');
+      hang(sampleWorks, `과제 시트에 연결하지 못했습니다. 예시 ${SAMPLE.length}점을 전시합니다.`);
     }
   } finally {
     retry.disabled = false;
@@ -506,6 +666,6 @@ const load = async () => {
 };
 
 retry.onclick = load;
-hang(SAMPLE, '');
+hang(sampleWorks, '');
 load();
 }

@@ -1,14 +1,54 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>학생 작품 예시</title>
-<meta name="claude:search" content="2050 미래 박물관에서 예시 작품의 깃허브 주소를 누르면 열리는 보기용 페이지. 물건 이름, 하는 일, 관람객에게 묻는 질문이 포스터 한 장으로 보임.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;800&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../css/page.css">
-<link rel="stylesheet" href="../css/sample.css"></head><body data-week="15">
-<nav id="nav" aria-label="주차 이동" hidden></nav>
-<header><p id="u"></p><a href="museum.html">박물관으로 돌아가기</a></header>
-<main><div><p id="n"></p><h1 id="t"></h1><p id="d"></p><p id="q"></p></div><div id="v" aria-hidden="true"></div></main>
-<footer><p>박물관의 연결을 보여 주는 예시 페이지이며, 학생이 깃허브 주소를 적으면 그 자리에서 학생의 작품이 열림</p></footer>
-<button id="top" type="button" aria-label="맨 위로 이동" hidden>TOP</button>
-<script src="../js/data.js"></script><script src="../js/app.js"></script><script src="../js/museum-data.js"></script><script src="../js/sample.js"></script></body></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>예시 작품 | 2050 미래 박물관</title>
+  <meta name="claude:search" content="2050 미래 박물관의 예시 작품. 물건의 이미지와 소개, 관람 질문을 보고 예시 기능을 체험할 수 있음.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/page.css">
+  <link rel="stylesheet" href="../css/sample.css">
+</head>
+<body data-week="15">
+  <nav id="nav" aria-label="주차 이동" hidden></nav>
+  <header class="sample-header">
+    <a href="museum.html#exhibits" class="sample-back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>
+      박물관으로 돌아가기
+    </a>
+    <span>2050 미래 박물관</span>
+  </header>
+  <main class="sample-sheet">
+    <figure class="sample-figure">
+      <div class="sample-visual" id="v"></div>
+      <figcaption id="sample-credit" hidden>작품 이미지 · AI로 제작</figcaption>
+    </figure>
+    <article class="sample-details" aria-labelledby="t">
+      <p class="sample-meta" id="n"></p>
+      <h1 id="t"></h1>
+      <p class="sample-description" id="d"></p>
+      <section class="sample-demo" id="experience" aria-labelledby="experience-title" hidden>
+        <h2 id="experience-title">기능 체험</h2>
+        <p id="scene"></p>
+        <div class="demo-actions">
+          <button type="button" id="act" aria-controls="result"></button>
+          <button type="button" id="reset" disabled>다시 해 보기</button>
+        </div>
+        <p class="demo-result" id="result" role="status" aria-atomic="true"></p>
+      </section>
+      <div class="sample-question" id="question" hidden>
+        <h2>관람 질문</h2>
+        <p id="q"></p>
+      </div>
+    </article>
+  </main>
+  <footer class="sample-footer"><p>융합 콘텐츠 · 2027년 1학기</p></footer>
+  <button id="top" type="button" aria-label="맨 위로 이동" hidden>TOP</button>
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/museum-samples.js"></script>
+  <script src="../js/museum-data.js"></script>
+  <script src="../js/museum-covers.js"></script>
+  <script src="../js/sample.js"></script>
+</body>
+</html>
